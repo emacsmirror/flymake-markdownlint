@@ -45,6 +45,11 @@
   "Name of to the `markdownlint' compatible executable."
   :type 'string)
 
+(defcustom flymake-markdownlint-config-file
+  ".markdownlint.json"
+  "Name of the `markdownlint' configuration file."
+  :type 'string)
+
 (defvar-local flymake-markdownlint--proc nil)
 
 (defun flymake-markdownlint (report-fn &rest _args)
@@ -69,7 +74,7 @@
           :name "flymake-markdownlint" :noquery t :connection-type 'pipe
           :stderr nil
           :buffer (generate-new-buffer " *flymake-markdownlint*")
-          :command (list flymake-markdownlint--executable-path "-s" "-j")
+          :command (list flymake-markdownlint--executable-path "-s" "-j" (or (flymake-markdownlint--get-config-arg) ""))
           :sentinel
           (lambda (proc _event)
             (when (eq 'exit (process-status proc))
@@ -116,6 +121,27 @@
 (defun flymake-markdownlint-setup ()
   "Enable markdownlint flymake backend."
   (add-hook 'flymake-diagnostic-functions #'flymake-markdownlint nil t))
+
+(defun flymake-markdownlint--get-config-arg ()
+  "Generate the config file arg for the markdownlint command, if one is needed."
+  (interactive)
+  ;; The buffer needs to be visiting a file, and there should _not_ be
+  ;; a markdownlint config file in the same directory. If it's a
+  ;; buffer that isn't visiting a file, we don't really know where to
+  ;; look, and if there's markdownlint config in the current
+  ;; directory, `markdownlint' will just use it.
+      (message "%s -> %s" (buffer-file-name) (file-exists-p (concat
+                  (file-name-directory (buffer-file-name))
+                  flymake-markdownlint-config-file)))
+  (if (and (buffer-file-name)
+           (not (file-exists-p
+                 (concat
+                  (file-name-directory (buffer-file-name))
+                  flymake-markdownlint-config-file))))
+      (let ((config-file-dir (locate-dominating-file (buffer-file-name) flymake-markdownlint-config-file)))
+        (if config-file-dir
+            (format "-c %s" (concat config-file-dir flymake-markdownlint-config-file))))))
+
 
 (provide 'flymake-markdownlint)
 ;;; flymake-markdownlint.el ends here
