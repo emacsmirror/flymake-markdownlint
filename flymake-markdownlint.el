@@ -1,10 +1,10 @@
 ;;; flymake-markdownlint.el --- Markdown linter with markdownlint  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2021 Martin Kjær Jørgensen (shaohme) <mkj@gotu.dk>
+;; Copyright (C) 2026 Martin Kjær Jørgensen (shaohme) <me@lagy.org>
 ;;
-;; Author: Martin Kjær Jørgensen <mkj@gotu.dk>
+;; Author: Martin Kjær Jørgensen <me@lagy.org>
 ;; Created: 15 December 2021
-;; Version: 0.1.3
+;; Version: 0.1.4
 ;; Package-Requires: ((emacs "27.1"))
 ;; URL: https://github.com/shaohme/flymake-markdownlint
 ;;; Commentary:
@@ -130,9 +130,9 @@
   ;; buffer that isn't visiting a file, we don't really know where to
   ;; look, and if there's markdownlint config in the current
   ;; directory, `markdownlint' will just use it.
-      (message "%s -> %s" (buffer-file-name) (file-exists-p (concat
-                  (file-name-directory (buffer-file-name))
-                  flymake-markdownlint-config-file)))
+  (message "%s -> %s" (buffer-file-name) (file-exists-p (concat
+							 (file-name-directory (buffer-file-name))
+							 flymake-markdownlint-config-file)))
   (if (and (buffer-file-name)
            (not (file-exists-p
                  (concat
